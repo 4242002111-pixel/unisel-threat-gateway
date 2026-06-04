@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UNISEL Hybrid AI Threat Intelligence Gateway - Nur Alya Buserah</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    
+    <style>
+        :root {
+            --bg-sweet: #fff0f2;          
+            --card-cute: #ffffff;         
+            --primary-lilac: #d6c7ff;     
+            --primary-pink: #ffccd5;      
+            --text-dark: #4a3e4d;         
+            --mint-green: #b9fbc0;        
+            --banana-yellow: #fde2e4;     
+            --coral-peach: #ffabab;       
+            --sky-blue: #98f5ff;          
+            --title-color: #7b2cbf;
+            --border-color: #ffe5ec;
+            --meta-bg: #fffbfb;
+        }
+
+        /* --- Dark Mode Theme Override --- */
+        [data-theme="dark"] {
+            --bg-sweet: #21131b;          
+            --card-cute: #2d1b25;         
+            --text-dark: #fff0f3;         
+            --title-color: #f0a6ca;
+            --border-color: #4a283a;
+            --meta-bg: #1a0d15;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+
+        body {
+            background-color: var(--bg-sweet);
+            color: var(--text-dark);
+            min-height: 100vh;
+            padding-bottom: 60px;
+            position: relative;
+            overflow-x: hidden;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        /* --- Falling Flowers Background Wallpaper --- */
+        #blossom-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .petal {
+            position: absolute;
+            color: #ffb7c5;               
+            text-shadow: 1px 1px 4px rgba(255, 182, 193, 0.6); 
+            opacity: 0.85;                
+            user-select: none;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(-40px) rotate(0deg) translateX(0px); opacity: 0.85; }
+            50% { transform: translateY(50vh) rotate(180deg) translateX(50px); opacity: 0.75; }
+            100% { transform: translateY(105vh) rotate(360deg) translateX(100px); opacity: 0; }
+        }
+
+        .content-layer { position: relative; z-index: 2; }
+
+        header {
+            background: linear-gradient(135deg, var(--meta-bg) 0%, var(--border-color) 100%);
+            padding: 25px 40px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 4px dashed var(--primary-pink);
+        }
+
+        .header-title h1 {
+            font-size: 24px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--title-color);
+        }
+
+        .header-title p {
+            font-size: 13px;
+            color: #8e7d93;
+            margin-top: 4px;
+            font-weight: 600;
+        }
+
+        .unisel-badge {
+            background: var(--card-cute);
+            color: var(--title-color);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            border: 2px solid var(--primary-pink);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            text-align: right;
+            line-height: 1.4;
+        }
+
+        .main-container { max-width: 1100px; margin: 30px auto; padding: 0 20px; }
+
+        .analytics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 30px; }
+
+        .kpi-card {
+            background: var(--card-cute);
+            padding: 20px;
+            border-radius: 16px;
+            border: 2px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.02);
+        }
+
+        .kpi-data h3 { font-size: 26px; font-weight: 800; }
+        .kpi-data p { font-size: 12px; color: #8e7d93; margin-top: 2px; font-weight: 600; }
+
+        .tab-bar { display: flex; gap: 10px; margin-bottom: 25px; border-bottom: 2px dashed var(--border-color); padding-bottom: 10px; }
+        
+        .tab-btn {
+            background: transparent; color: #8e7d93; border: none; padding: 10px 20px;
+            font-size: 14px; font-weight: 700; cursor: pointer; border-radius: 10px;
+            transition: all 0.2s; display: flex; align-items: center; gap: 8px;
+        }
+
+        .tab-btn.active, .tab-btn:hover { background: var(--primary-pink); color: #7b2cbf; }
+
+        .dashboard-card {
+            background: var(--card-cute); border-radius: 20px; padding: 35px;
+            border: 2px solid var(--border-color); box-shadow: 0 8px 24px rgba(0,0,0,0.04);
+            margin-bottom: 25px;
+        }
+
+        .section-title { font-size: 18px; font-weight: 700; margin-bottom: 20px; color: var(--title-color); display: flex; align-items: center; gap: 10px; }
+
+        .search-wrapper { position: relative; display: flex; gap: 12px; margin-bottom: 15px; }
+        .search-icon-inside { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: #c3b4c4; font-size: 18px; }
+
+        input[type="text"] {
+            flex: 1; background: var(--meta-bg); border: 2px solid var(--primary-pink);
+            padding: 16px 16px 16px 48px; border-radius: 14px; color: var(--text-dark);
+            font-size: 16px; font-weight: 500; transition: all 0.2s;
+        }
+
+        input[type="text"]:focus { outline: none; border-color: var(--title-color); box-shadow: 0 0 0 4px rgba(123, 44, 191, 0.1); }
+
+        button.scan-btn {
+            background: linear-gradient(135deg, #7b2cbf 0%, #5a189a 100%); color: white;
+            border: none; padding: 0 30px; border-radius: 14px; font-size: 15px;
+            font-weight: 700; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 8px;
+        }
+
+        button.scan-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(123, 44, 191, 0.25); }
+
+        /* --- Quick Tools Layout Styling --- */
+        .tools-panel-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+            border-top: 2px dotted var(--border-color);
+            padding-top: 20px;
+        }
+
+        .tool-subcard {
+            background: var(--meta-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            padding: 15px;
+        }
+
+        .tool-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--title-color);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .inline-tool-box { display: flex; gap: 8px; }
+        .inline-tool-box input {
+            flex: 1; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--primary-pink);
+            font-size: 13px; background: var(--card-cute); color: var(--text-dark);
+        }
+
+        .mini-btn {
+            background: var(--primary-pink); color: #7b2cbf; border: none;
+            padding: 0 12px; border-radius: 8px; font-weight: 700; font-size: 12px; cursor: pointer;
+        }
+        .mini-btn:hover { background: #ffa6b9; }
+
+        .helper-links { display: flex; gap: 8px; margin-top: 10px; }
+        .pill-link {
+            font-size: 11px; background: var(--card-cute); border: 1px solid var(--primary-pink);
+            padding: 4px 10px; border-radius: 20px; cursor: pointer; font-weight: 600; transition: all 0.2s;
+        }
+        .pill-link:hover { background: var(--primary-lilac); }
+
+        .tip-carousel {
+            font-size: 12px; font-style: italic; color: #8e7d93; min-height: 40px;
+            display: flex; align-items: center; justify-content: space-between;
+            background: var(--card-cute); padding: 8px 12px; border-radius: 8px; border-left: 4px solid var(--primary-lilac);
+        }
+
+        .loading-zone { display: none; text-align: center; margin: 30px 0; padding: 20px; }
+        .spinner { width: 45px; height: 45px; border: 4px solid var(--border-color); border-top-color: var(--title-color); border-radius: 50%; animation: spin 1s infinite linear; margin: 0 auto 15px auto; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        .results-wrapper { display: none; margin-top: 35px; padding-top: 30px; border-top: 2px dashed var(--border-color); animation: fadeIn 0.4s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .results-layout { display: grid; grid-template-columns: 1fr 1.5fr; gap: 30px; }
+
+        .gauge-container {
+            background: var(--meta-bg); border-radius: 16px; padding: 25px;
+            text-align: center; border: 2px solid var(--border-color); display: flex;
+            flex-direction: column; justify-content: center; align-items: center;
+        }
+
+        .gauge-track {
+            position: relative; width: 140px; height: 140px; border-radius: 50%;
+            background: conic-gradient(var(--mint-green) 0deg, var(--banana-yellow) 180deg, var(--coral-peach) 360deg);
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        .gauge-cover {
+            width: 110px; height: 110px; border-radius: 50%; background: var(--card-cute);
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+        }
+
+        .gauge-value { font-size: 28px; font-weight: 800; }
+        .gauge-label { font-size: 11px; color: #8e7d93; text-transform: uppercase; margin-top: 2px; font-weight: 600; }
+
+        .meta-details { display: flex; flex-direction: column; gap: 14px; }
+        .meta-row { background: var(--meta-bg); padding: 14px 20px; border-radius: 14px; border: 2px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; }
+        .meta-label { font-size: 13px; color: #8e7d93; display: flex; align-items: center; gap: 8px; font-weight: 600; }
+        .meta-value { font-size: 14px; font-weight: 700; }
+
+        .badge-status { padding: 6px 14px; border-radius: 10px; font-size: 12px; font-weight: 800; text-transform: uppercase; }
+        .status-safe { background: var(--mint-green); color: #155724; }
+        .status-malicious { background: var(--coral-peach); color: #721c24; }
+        .status-suspicious { background: #ffe4b5; color: #856404; }
+
+        .pdf-btn {
+            margin-top: 15px; width: 100%; background: #0284c7; color: white; border: none;
+            padding: 12px; border-radius: 10px; font-weight: 700; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; gap: 8px; transition: background 0.2s;
+        }
+        .pdf-btn:hover { background: #0369a1; }
+
+        .chart-box { height: 280px; width: 100%; margin-top: 15px; }
+
+        .logs-table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 14px; display: none; }
+        .logs-table th, .logs-table td { padding: 14px 15px; text-align: left; border-bottom: 2px solid var(--border-color); }
+        .logs-table th { background: var(--border-color); color: var(--title-color); font-weight: 700; }
+
+        .ui-controls { position: fixed; bottom: 20px; right: 20px; display: flex; gap: 10px; z-index: 100; }
+        .control-trigger {
+            width: 45px; height: 45px; border-radius: 50%; background: var(--card-cute);
+            border: 2px solid var(--primary-pink); color: var(--title-color);
+            display: flex; align-items: center; justify-content: center; font-size: 18px;
+            cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.1); transition: transform 0.2s;
+        }
+        .control-trigger:hover { transform: scale(1.1); }
+    </style>
+</head>
+<body>
+
+    <div id="blossom-container"></div>
+
+    <div class="content-layer">
+        <header>
+            <div class="header-title">
+                <h1><i class="fa-solid fa-shield-cat"></i> Hybrid AI Threat Gateway</h1>
+                <p>Advanced Cybersecurity Node Developed by <strong>Nur Alya Buserah</strong> for UNISEL Campus Traffic</p>
+            </div>
+            <div class="unisel-badge">
+                <div><i class="fa-solid fa-graduation-cap"></i> <strong>UNISEL FYP Project</strong></div>
+                <div style="font-size: 11px; opacity: 0.85; margin-top: 2px;">By: Nur Alya Buserah</div>
+            </div>
+        </header>
+
+        <div class="main-container">
+
+            <div class="analytics-grid">
+                <div class="kpi-card">
+                    <div class="kpi-icon" style="background: #e0f2fe; color: #0284c7;"><i class="fa-solid fa-globe"></i></div>
+                    <div class="kpi-data">
+                        <h3 id="totalScansCounter">12</h3>
+                        <p>Total Scanned Tokens</p>
+                    </div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-icon" style="background: #fee2e2; color: #ef4444;"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                    <div class="kpi-data">
+                        <h3 id="threatsDetectedCounter">3</h3>
+                        <p>Malicious Vectors Blocked</p>
+                    </div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-icon" style="background: #fef3c7; color: #d97706;"><i class="fa-solid fa-bezier-curve"></i></div>
+                    <div class="kpi-data">
+                        <h3 id="greyZoneCounter">2</h3>
+                        <p>Grey-Zone API Escalations</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-bar">
+                <button class="tab-btn active" onclick="switchTab('scan-view')"><i class="fa-solid fa-magnifying-glass-chart"></i> Indicator Scanning</button>
+                <button class="tab-btn" onclick="switchTab('logs-view')"><i class="fa-solid fa-database"></i> Live Database Logs</button>
+            </div>
+
+            <div id="scanViewSection">
+                <div class="dashboard-card">
+                    <div class="section-title"><i class="fa-solid fa-terminal"></i> Input Inspection Engine</div>
+                    
+                    <div class="search-wrapper">
+                        <i class="fa-solid fa-fingerprint search-icon-inside"></i>
+                        <input type="text" id="scanInput" placeholder="Enter suspicious web link or target file hash value (MD5/SHA)...">
+                        <button class="scan-btn" onclick="executeAdvancedScan()"><i class="fa-solid fa-bolt"></i> Run Analysis</button>
+                    </div>
+
+                    <div class="helper-links">
+                        <span style="font-size: 12px; font-weight: 700; color: #8e7d93; display: flex; align-items: center;"><i class="fa-solid fa-wand-magic-sparkles" style="margin-right: 5px;"></i> Quick Demos:</span>
+                        <div class="pill-link" onclick="injectDemoValue('safe')">🟢 Safe Web Link</div>
+                        <div class="pill-link" onclick="injectDemoValue('malicious')">🔴 Malicious Link</div>
+                        <div class="pill-link" onclick="injectDemoValue('grey')">🟡 Grey Zone Link</div>
+                    </div>
+
+                    <div class="tools-panel-grid">
+                        <div class="tool-subcard">
+                            <div class="tool-title"><i class="fa-solid fa-building-shield"></i> UNISEL Internal Domain Whitelist Check</div>
+                            <div class="inline-tool-box">
+                                <input type="text" id="whitelistInput" placeholder="e.g. portal.unisel.edu.my">
+                                <button class="mini-btn" onclick="verifyLocalWhitelist()"><i class="fa-solid fa-check-double"></i> Check</button>
+                            </div>
+                        </div>
+
+                        <div class="tool-subcard">
+                            <div class="tool-title"><i class="fa-solid fa-lightbulb"></i> Security Awareness Stream</div>
+                            <div class="tip-carousel">
+                                <span id="securityTipBox">Always verify URLs before typing corporate credentials.</span>
+                                <i class="fa-solid fa-rotate" onclick="cycleSecurityTip()" style="cursor:pointer; margin-left: 10px; color:#7b2cbf;"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="loadingEngine" class="loading-zone">
+                        <div class="spinner"></div>
+                        <p style="font-size: 14px; color: #8e7d93;">Processing feature vector strings through local ML infrastructure...</p>
+                    </div>
+
+                    <div id="resultsWrapper" class="results-wrapper">
+                        <div class="results-layout" id="printableReportArea">
+                            <div class="gauge-container">
+                                <div class="gauge-track">
+                                    <div class="gauge-cover">
+                                        <span class="gauge-value" id="resScore">0.00</span>
+                                        <span class="gauge-label">AI Threat Score</span>
+                                    </div>
+                                </div>
+                                <button class="pdf-btn" onclick="exportThreatPDF()"><i class="fa-solid fa-file-pdf"></i> Export PDF</button>
+                            </div>
+
+                            <div class="meta-details">
+                                <div class="meta-row">
+                                    <span class="meta-label"><i class="fa-solid fa-bullseye"></i> Targeted Vector:</span>
+                                    <span class="meta-value" id="resTarget" style="max-width:300px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">None</span>
+                                </div>
+                                <div class="meta-row">
+                                    <span class="meta-label"><i class="fa-solid fa-route"></i> Processing Route:</span>
+                                    <span class="meta-value" id="resRoute" style="color: var(--title-color);">None</span>
+                                </div>
+                                <div class="meta-row">
+                                    <span class="meta-label"><i class="fa-solid fa-shield-virus"></i> Final System Decision:</span>
+                                    <span id="resVerdictBadge" class="badge-status">Pending</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-card">
+                    <div class="section-title"><i class="fa-solid fa-chart-line"></i> Threat Score Real-Time Stream Tracker</div>
+                    <div class="chart-box">
+                        <canvas id="liveThreatChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <table class="logs-table dashboard-card" id="logsViewSection">
+                <thead>
+                    <tr>
+                        <th>Timestamp</th>
+                        <th>Target Token Reference</th>
+                        <th>Local AI Score</th>
+                        <th>Decision Route Source</th>
+                        <th>Verdict Status</th>
+                    </tr>
+                </thead>
+                <tbody id="logsTableBody">
+                    <tr>
+                        <td style="color:#8e7d93;">Just Now</td>
+                        <td>http://safe-portal.unisel.edu.my</td>
+                        <td>0.14</td>
+                        <td>Local AI Engine</td>
+                        <td><span class="badge-status status-safe">Safe</span></td>
+                    </tr>
+                </tbody>
+            </table>
+
+        </div>
+    </div>
+
+    <div class="ui-controls">
+        <button class="control-trigger" id="toggleBlossomBtn" onclick="toggleBlossomWallpaper()" title="Toggle Falling Blossoms"><i class="fa-solid fa-leaf"></i></button>
+        <button class="control-trigger" id="toggleThemeBtn" onclick="toggleAppDarkMode()" title="Toggle Dark Theme"><i class="fa-solid fa-moon"></i></button>
+    </div>
+
+    <script>
+        const container = document.getElementById('blossom-container');
+        let blossomsActive = true;
+        const totalPetals = 16;
+
+        function renderBlossoms() {
+            container.innerHTML = '';
+            if(!blossomsActive) return;
+            for (let i = 0; i < totalPetals; i++) {
+                const petal = document.createElement('div');
+                petal.classList.add('petal');
+                petal.innerText = '🌸';
+                petal.style.left = Math.random() * 100 + 'vw';
+                petal.style.top = Math.random() * -40 + 'px';
+                petal.style.fontSize = (Math.random() * 10 + 18) + 'px';
+                petal.style.animationDuration = (Math.random() * 8 + 8) + 's';
+                petal.style.animationDelay = (Math.random() * 6) + 's';
+                container.appendChild(petal);
+            }
+        }
+        renderBlossoms();
+
+        function toggleBlossomWallpaper() {
+            blossomsActive = !blossomsActive;
+            renderBlossoms();
+            document.getElementById('toggleBlossomBtn').innerHTML = blossomsActive ? '<i class="fa-solid fa-leaf"></i>' : '<i class="fa-solid fa-eye-slash"></i>';
+        }
+
+        function toggleAppDarkMode() {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            document.getElementById('toggleThemeBtn').innerHTML = newTheme === 'dark' ? '<i class="fa-solid fa-sun"></i>' : '<i class="fa-solid fa-moon"></i>';
+        }
+
+        function injectDemoValue(type) {
+            const field = document.getElementById('scanInput');
+            if(type === 'safe') {
+                field.value = 'http://safe-portal.unisel.edu.my';
+            } else if(type === 'malicious') {
+                field.value = 'http://secure-update-login-verification.bank-alert-service.xyz/login';
+            } else {
+                field.value = 'http://unisel-portal.verification-update-service.cc/login.php';
+            }
+        }
+
+        function verifyLocalWhitelist() {
+            const val = document.getElementById('whitelistInput').value.toLowerCase().trim();
+            if(!val) { alert('Please enter a domain to check.'); return; }
+            if(val.includes('unisel.edu.my')) {
+                alert(`🟢 Whitelist Confirmed!\n"${val}" is an official recognized Universiti Selangor infrastructure node.`);
+            } else {
+                alert(`🟡 Attention Requested:\n"${val}" is not in the local database registry.`);
+            }
+        }
+
+        const tips = [
+            "Always verify URLs before typing university credentials.",
+            "Phishing attempts often use urgent languages like 'Verify account now!'",
+            "Official UNISEL sites will always contain 'unisel.edu.my' at the domain root.",
+            "Threat actors use obscure extensions like '.cc' or '.xyz' to clone login pages.",
+            "AI-powered inspection reduces detection latency below 5ms."
+        ];
+        let currentTipIndex = 0;
+        function cycleSecurityTip() {
+            currentTipIndex = (currentTipIndex + 1) % tips.length;
+            document.getElementById('securityTipBox').innerText = tips[currentTipIndex];
+        }
+
+        const ctx = document.getElementById('liveThreatChart').getContext('2d');
+        const threatChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['Scan 1', 'Scan 2', 'Scan 3', 'Scan 4', 'Scan 5'],
+                datasets: [{
+                    label: 'Calculated Risk Metric',
+                    data: [0.12, 0.45, 0.21, 0.89, 0.14],
+                    borderColor: '#7b2cbf',
+                    backgroundColor: 'rgba(214, 199, 255, 0.3)',
+                    borderWidth: 3,
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 0, max: 1 } } }
+        });
+
+        function switchTab(viewName) {
+            const tabs = document.querySelectorAll('.tab-btn');
+            tabs.forEach(t => t.classList.remove('active'));
+            if(viewName === 'scan-view') {
+                document.getElementById('scanViewSection').style.display = 'block';
+                document.getElementById('logsViewSection').style.display = 'none';
+                event.currentTarget.classList.add('active');
+            } else {
+                document.getElementById('scanViewSection').style.display = 'none';
+                document.getElementById('logsViewSection').style.display = 'table';
+                event.currentTarget.classList.add('active');
+            }
+        }
+
+        async function executeAdvancedScan() {
+            const targetInput = document.getElementById('scanInput').value.trim();
+            if (!targetInput) { alert('Please insert a target vector URL or Hash string first.'); return; }
+            document.getElementById('resultsWrapper').style.display = 'none';
+            document.getElementById('loadingEngine').style.display = 'block';
+
+            try {
+                const response = await fetch('http://127.0.0.1:5000/api/v1/scan', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ input: targetInput })
+                });
+                const data = await response.json();
+                displayInteractiveDashboardData(data);
+            } catch (error) {
+                alert('Connection Offline. Check that your python3 backend server script thread is executing.');
+                console.error(error);
+            } finally {
+                document.getElementById('loadingEngine').style.display = 'none';
+            }
+        }
+
+        function displayInteractiveDashboardData(data) {
+            document.getElementById('resTarget').innerText = data.target;
+            document.getElementById('resScore').innerText = data.local_ai_score.toFixed(2);
+            document.getElementById('resRoute').innerText = data.verification_route;
+
+            const badge = document.getElementById('resVerdictBadge');
+            const counterScans = document.getElementById('totalScansCounter');
+            const counterThreats = document.getElementById('threatsDetectedCounter');
+            const counterGrey = document.getElementById('greyZoneCounter');
+            
+            counterScans.innerText = parseInt(counterScans.innerText) + 1;
+
+            badge.className = 'badge-status';
+            if (data.verdict === 'Safe') {
+                badge.innerText = 'Safe'; badge.classList.add('status-safe');
+            } else if (data.verdict === 'Malicious') {
+                badge.innerText = 'Malicious'; badge.classList.add('status-malicious');
+                counterThreats.innerText = parseInt(counterThreats.innerText) + 1;
+            } else {
+                badge.innerText = 'Suspicious'; badge.classList.add('status-suspicious');
+            }
+
+            if(data.verification_route.includes('API')) {
+                counterGrey.innerText = parseInt(counterGrey.innerText) + 1;
+            }
+
+            threatChart.data.labels.push(`Scan ${threatChart.data.labels.length + 1}`);
+            threatChart.data.datasets[0].data.push(data.local_ai_score);
+            if(threatChart.data.labels.length > 8) {
+                threatChart.data.labels.shift();
+                threatChart.data.datasets[0].data.shift();
+            }
+            threatChart.update();
+
+            const tableBody = document.getElementById('logsTableBody');
+            const newRow = document.createElement('tr');
+            let statusBadgeClass = 'status-safe';
+            if (data.verdict === 'Malicious') statusBadgeClass = 'status-malicious';
+            if (data.verdict === 'Suspicious' || data.verdict.includes('Zone')) statusBadgeClass = 'status-suspicious';
+
+            newRow.innerHTML = `
+                <td style="color:#8e7d93;">Just Now</td>
+                <td style="max-width:250px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${data.target}</td>
+                <td>${data.local_ai_score}</td>
+                <td>${data.verification_route.split(':')[0]}</td>
+                <td><span class="badge-status ${statusBadgeClass}">${data.verdict}</span></td>
+            `;
+            tableBody.insertBefore(newRow, tableBody.firstChild);
+            document.getElementById('resultsWrapper').style.display = 'block';
+        }
+
+        function exportThreatPDF() {
+            const reportElement = document.getElementById('printableReportArea');
+            const pdfBtn = reportElement.querySelector('.pdf-btn');
+            pdfBtn.style.display = 'none';
+
+            const settings = {
+                margin:       15,
+                filename:     `Threat_Report_${Date.now()}.pdf`,
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2, useCORS: true },
+                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'landscape' }
+            };
+
+            html2pdf().set(settings).from(reportElement).save().then(() => {
+                pdfBtn.style.display = 'flex';
+            });
+        }
+    </script>
+</body>
+</html>
